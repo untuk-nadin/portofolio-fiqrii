@@ -45,7 +45,7 @@ input,textarea{display:block;width:100%;font:inherit;padding:8px;border:2px soli
 <body>
 <header class="w">
 <div><h1 id="nama"></h1><p id="slogan"></p>
-<button class="main" id="cv">Unduh CV (PDF)</button> <button id="edit">Ubah isi</button>
+<button class="main" id="cv">Unduh CV (PDF)</button>
 <p id="status" role="status"></p></div>
 <img class="pf" id="foto" alt="Foto profil">
 </header>
@@ -58,13 +58,6 @@ input,textarea{display:block;width:100%;font:inherit;padding:8px;border:2px soli
 </div>
 </main>
 <footer class="w" id="penutup"></footer>
-<dialog id="form"><h2 style="margin-top:0">Ubah isi portofolio</h2>
-<div id="fields"></div>
-<label>Ganti foto profil<input type="file" accept="image/*" id="upP"></label>
-<label>Tambah hasil foto (bisa banyak)<input type="file" accept="image/*" id="upG" multiple></label>
-<div id="list"></div>
-<p id="msg" role="status"></p>
-<button class="main" id="save">Simpan</button> <button id="close">Batal</button></dialog>
 <dialog id="zoom"><img alt=""></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -85,20 +78,6 @@ render();
 $('zoom').onclick=()=>$('zoom').close();
 async function api(body){const r=await fetch('/api/data',body?{method:'POST',headers:{'content-type':'application/json','x-password':encodeURIComponent(pass)},body:JSON.stringify(body)}:{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
 api().then(x=>{if(x)data={...data,...x};loaded=true;render()}).catch(()=>$('status').textContent='Data belum bisa dimuat.');
-function list(){$('list').replaceChildren(...draft.galeri.map((p,n)=>{const r=el('div'),i=el('img'),t=el('input'),up=el('button','↑'),x=el('button','Hapus');r.className='row';i.src=url(p.id);i.alt='';t.value=p.judul;t.ariaLabel='Judul foto';t.oninput=()=>p.judul=t.value;up.ariaLabel='Naikkan';up.onclick=()=>{if(n){draft.galeri.splice(n-1,0,...draft.galeri.splice(n,1));list()}};x.onclick=()=>{draft.galeri.splice(n,1);list()};r.append(i,t,up,x);return r}))}
-$('edit').onclick=async()=>{if(!loaded){$('status').textContent='Data belum termuat. Muat ulang halaman.';return}
-if(!pass){pass=prompt('Kata sandi pemilik')||'';if(!pass)return;try{await api({action:'check'})}catch(e){pass='';$('status').textContent='Kata sandi salah atau server belum siap.';return}}
-draft=structuredClone(data);$('msg').textContent='';
-$('fields').replaceChildren(...F.map(([k,l,rows])=>{const b=el('label',l),i=el(rows?'textarea':'input');if(rows)i.rows=rows;i.value=draft[k];i.oninput=()=>draft[k]=i.value;b.append(i);return b}));list();$('form').showModal()};
-async function upload(file){const b=await createImageBitmap(file),s=Math.min(1,1600/Math.max(b.width,b.height)),c=el('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return (await api({action:'upload',image:c.toDataURL('image/jpeg',.85)})).url}
-async function pick(input,fn){const files=[...input.files],d=draft;busy++;$('save').disabled=true;
-try{for(const f of files){$('msg').textContent='Mengunggah '+f.name+'…';fn(d,await upload(f),f.name.replace(/\.\w+$/,''));list()}$('msg').textContent='Foto terunggah. Tekan Simpan.'}
-catch(e){$('msg').textContent='Gagal mengunggah. Coba file JPG atau PNG.'}
-input.value='';if(!--busy)$('save').disabled=false}
-$('upP').onchange=e=>pick(e.target,(d,id)=>d.profil=id);
-$('upG').onchange=e=>pick(e.target,(d,id,judul)=>d.galeri.push({id,judul}));
-$('close').onclick=()=>$('form').close();
-$('save').onclick=async()=>{$('save').disabled=true;try{await api({action:'save',data:draft});data=structuredClone(draft);render();$('form').close();$('status').textContent='Tersimpan.'}catch(e){$('msg').textContent='Gagal menyimpan. Coba lagi.'}$('save').disabled=false};
 $('cv').onclick=async()=>{try{
 const d=new jspdf.jsPDF();let y=22;
 const add=(t,size=11,bold)=>{d.setFont('helvetica',bold?'bold':'normal');d.setFontSize(size);for(const line of d.splitTextToSize(String(t),y<70?130:174)){if(y>280){d.addPage();y=20}d.text(line,18,y);y+=size*.52}};
