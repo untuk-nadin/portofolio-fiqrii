@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portofolio Fotografi Siswa</title>
+<meta name="claude:search" content="Portofolio fotografi siswa Paket C. Berisi biodata, galeri foto bergaya rol film, unduh CV PDF, dan mode edit untuk pemilik.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a3bd6;--paper:#fffdf6;--ink:#17153a;--sun:#ffd23f;--pink:#ff6b9a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg) radial-gradient(#ffffff26 2px,transparent 2px) 0 0/26px 26px;color:var(--paper);font:17px/1.6 'Bricolage Grotesque',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.w{max-width:1040px;margin:auto;padding:0 22px}
+header{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center;padding-top:56px;padding-bottom:40px}
+h1{font-size:clamp(3rem,10vw,6.4rem);line-height:.9;margin:0 0 18px;color:var(--sun);letter-spacing:-.035em;overflow-wrap:anywhere}
+h2{font:700 2.4rem/1.1 Caveat,cursive;margin:0 0 12px}
+p{white-space:pre-line;max-width:60ch}
+.pf{width:100%;aspect-ratio:4/5;object-fit:cover;background:#ddd;border:14px solid var(--paper);border-bottom-width:56px;transform:rotate(4deg);box-shadow:14px 18px 0 var(--pink)}
+button{font:inherit;font-weight:800;cursor:pointer;border:3px solid var(--ink);background:var(--paper);color:var(--ink);padding:9px 20px;border-radius:40px;box-shadow:4px 4px 0 var(--ink);transition:transform .15s}
+button:hover{transform:translate(-2px,-2px) rotate(-1deg)}button:active{transform:translate(3px,3px);box-shadow:none}
+.main{background:var(--sun)}
+.strip{max-width:1040px;margin:auto;padding:24px 22px 56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:36px 28px}
+figure{margin:0;background:var(--paper);color:var(--ink);padding:12px 12px 4px;transform:rotate(-3deg);box-shadow:0 12px 24px #0005;transition:transform .25s;position:relative}
+figure:nth-child(3n+2){transform:rotate(2.5deg)}figure:nth-child(3n){transform:rotate(-1deg)}
+figure:hover{transform:rotate(0) scale(1.05);z-index:2}
+figure:before{content:"";position:absolute;top:-12px;left:36%;width:28%;height:24px;background:#ffd23fcc;transform:rotate(-4deg)}
+figure img,.ph{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:zoom-in}
+.ph{display:grid;place-items:center;font-size:5rem;background:#ffd9e4;cursor:default}
+figcaption{font:700 1.7rem Caveat,cursive;text-align:center;padding:4px}
+main{background:var(--paper);color:var(--ink);border-radius:36px;padding-top:40px;padding-bottom:32px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:28px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}dt{font-weight:800}dd{margin:0;overflow-wrap:anywhere}
+footer{padding-top:32px;padding-bottom:40px;font-size:1.2rem}
+dialog{background:var(--paper);color:var(--ink);border:0;border-radius:20px;width:min(640px,94vw);max-height:90vh;padding:22px}
+dialog::backdrop{background:#000c}
+label{display:block;margin:10px 0}
+input,textarea{display:block;width:100%;font:inherit;padding:8px;border:2px solid var(--ink);border-radius:8px}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}.row img{width:56px;height:56px;object-fit:cover}.row input{flex:1;min-width:0}
+#zoom{width:auto;padding:10px}#zoom img{max-width:86vw;max-height:80vh;display:block}
+[hidden]{display:none!important}
+@media(max-width:700px){header,.two{grid-template-columns:1fr}.pf{max-width:280px;margin:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="w">
+<div><h1 id="nama"></h1><p id="slogan"></p>
+<button class="main" id="cv">Unduh CV (PDF)</button> <button id="edit">Ubah isi</button>
+<p id="status" role="status"></p></div>
+<img class="pf" id="foto" alt="Foto profil">
+</header>
+<div class="strip" id="galeri"></div>
+<main class="w">
+<h2>Tentang saya</h2><p id="tentang"></p>
+<div class="two">
+<section><h2>Biodata</h2><dl id="bio"></dl></section>
+<section><h2>Keahlian</h2><p id="keahlian"></p><h2>Pengalaman dan prestasi</h2><p id="pengalaman"></p></section>
+</div>
+</main>
+<footer class="w" id="penutup"></footer>
+<dialog id="form"><h2 style="margin-top:0">Ubah isi portofolio</h2>
+<div id="fields"></div>
+<label>Ganti foto profil<input type="file" accept="image/*" id="upP"></label>
+<label>Tambah hasil foto (bisa banyak)<input type="file" accept="image/*" id="upG" multiple></label>
+<div id="list"></div>
+<p id="msg" role="status"></p>
+<button class="main" id="save">Simpan</button> <button id="close">Batal</button></dialog>
+<dialog id="zoom"><img alt=""></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const F=[['nama','Nama lengkap'],['slogan','Slogan',2],['tentang','Tentang saya',4],['sekolah','Sekolah / PKBM'],['kelas','Kelas dan program'],['ttl','Tempat, tanggal lahir'],['alamat','Kota'],['email','Email'],['hp','No. HP / WhatsApp'],['ig','Instagram'],['keahlian','Keahlian (satu per baris)',4],['pengalaman','Pengalaman dan prestasi (satu per baris)',4],['penutup','Teks penutup',2]];
+let data={nama:'Nama Siswa',slogan:'Siswa Paket C yang belajar melihat cahaya, satu jepretan setiap kali.',tentang:'Saya siswa kelas XI program Paket C yang tertarik pada fotografi. Saya suka memotret benda pribadi: sepatu, jam, kamera, dan barang kecil yang punya cerita.',sekolah:'PKBM (isi nama)',kelas:'Kelas XI (2 SMA), Paket C',ttl:'Isi tempat, tanggal lahir',alamat:'Jakarta',email:'nama@email.com',hp:'08xx-xxxx-xxxx',ig:'@akunfoto',keahlian:'Komposisi foto\nFoto objek dan still life\nEdit dasar dengan Lightroom',pengalaman:'Dokumentasi kegiatan PKBM (contoh)\nSeri foto benda kesayangan (contoh)',penutup:'Terbuka untuk magang dan memotret produk UMKM.',profil:'',galeri:[]};
+const url=u=>u||'';
+let pass='',loaded=false,busy=0,draft;
+const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+function render(){
+for(const k of ['nama','slogan','tentang','keahlian','pengalaman','penutup'])$(k).textContent=data[k];
+$('foto').src=url(data.profil)||'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="4" height="5"/%3E';
+$('bio').replaceChildren(...F.slice(3,10).flatMap(([k,l])=>[el('dt',l),el('dd',data[k])]));
+const g=data.galeri.map(p=>{const f=el('figure'),i=el('img');i.src=url(p.id);i.alt=p.judul;i.onclick=()=>{$('zoom').querySelector('img').src=i.src;$('zoom').showModal()};f.append(i,el('figcaption',p.judul));return f});
+if(!g.length)for(const t of ['Kamera lama','Sepatu favorit','Secangkir kopi']){const f=el('figure'),d=el('div',{'Kamera lama':'📷','Sepatu favorit':'👟'}[t]||'☕');d.className='ph';f.append(d,el('figcaption',t));g.push(f)}
+$('galeri').replaceChildren(...g)}
+render();
+$('zoom').onclick=()=>$('zoom').close();
+async function api(body){const r=await fetch('/api/data',body?{method:'POST',headers:{'content-type':'application/json','x-password':encodeURIComponent(pass)},body:JSON.stringify(body)}:{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+api().then(x=>{if(x)data={...data,...x};loaded=true;render()}).catch(()=>$('status').textContent='Data belum bisa dimuat.');
+function list(){$('list').replaceChildren(...draft.galeri.map((p,n)=>{const r=el('div'),i=el('img'),t=el('input'),up=el('button','↑'),x=el('button','Hapus');r.className='row';i.src=url(p.id);i.alt='';t.value=p.judul;t.ariaLabel='Judul foto';t.oninput=()=>p.judul=t.value;up.ariaLabel='Naikkan';up.onclick=()=>{if(n){draft.galeri.splice(n-1,0,...draft.galeri.splice(n,1));list()}};x.onclick=()=>{draft.galeri.splice(n,1);list()};r.append(i,t,up,x);return r}))}
+$('edit').onclick=async()=>{if(!loaded){$('status').textContent='Data belum termuat. Muat ulang halaman.';return}
+if(!pass){pass=prompt('Kata sandi pemilik')||'';if(!pass)return;try{await api({action:'check'})}catch(e){pass='';$('status').textContent='Kata sandi salah atau server belum siap.';return}}
+draft=structuredClone(data);$('msg').textContent='';
+$('fields').replaceChildren(...F.map(([k,l,rows])=>{const b=el('label',l),i=el(rows?'textarea':'input');if(rows)i.rows=rows;i.value=draft[k];i.oninput=()=>draft[k]=i.value;b.append(i);return b}));list();$('form').showModal()};
+async function upload(file){const b=await createImageBitmap(file),s=Math.min(1,1600/Math.max(b.width,b.height)),c=el('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return (await api({action:'upload',image:c.toDataURL('image/jpeg',.85)})).url}
+async function pick(input,fn){const files=[...input.files],d=draft;busy++;$('save').disabled=true;
+try{for(const f of files){$('msg').textContent='Mengunggah '+f.name+'…';fn(d,await upload(f),f.name.replace(/\.\w+$/,''));list()}$('msg').textContent='Foto terunggah. Tekan Simpan.'}
+catch(e){$('msg').textContent='Gagal mengunggah. Coba file JPG atau PNG.'}
+input.value='';if(!--busy)$('save').disabled=false}
+$('upP').onchange=e=>pick(e.target,(d,id)=>d.profil=id);
+$('upG').onchange=e=>pick(e.target,(d,id,judul)=>d.galeri.push({id,judul}));
+$('close').onclick=()=>$('form').close();
+$('save').onclick=async()=>{$('save').disabled=true;try{await api({action:'save',data:draft});data=structuredClone(draft);render();$('form').close();$('status').textContent='Tersimpan.'}catch(e){$('msg').textContent='Gagal menyimpan. Coba lagi.'}$('save').disabled=false};
+$('cv').onclick=async()=>{try{
+const d=new jspdf.jsPDF();let y=22;
+const add=(t,size=11,bold)=>{d.setFont('helvetica',bold?'bold':'normal');d.setFontSize(size);for(const line of d.splitTextToSize(String(t),y<70?130:174)){if(y>280){d.addPage();y=20}d.text(line,18,y);y+=size*.52}};
+if(data.profil){try{const i=new Image();i.src=url(data.profil);await i.decode();const c=el('canvas');c.width=320;c.height=400;const s=Math.max(320/i.width,400/i.height);c.getContext('2d').drawImage(i,(320-i.width*s)/2,(400-i.height*s)/2,i.width*s,i.height*s);d.addImage(c.toDataURL('image/jpeg'),'JPEG',157,14,35,44)}catch(e){}}
+add(data.nama,22,true);y+=2;add(data.slogan);
+const sec=(j,t)=>{y+=6;add(j,13,true);y+=1;add(t)};
+sec('Biodata',F.slice(3,10).map(([k,l])=>l+': '+data[k]).join('\n'));
+sec('Tentang Saya',data.tentang);sec('Keahlian',data.keahlian);sec('Pengalaman dan Prestasi',data.pengalaman);
+const filename='CV-'+data.nama.replace(/[^\w]+/g,'-')+'.pdf';
+d.save(filename);
+}catch(e){$('status').textContent='CV belum terunduh. Silakan coba lagi.'}};
+</script>
+</body>
+</html>
