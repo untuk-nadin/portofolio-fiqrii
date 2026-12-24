@@ -35,6 +35,7 @@ input,textarea{display:block;width:100%;font:inherit;padding:8px;border:2px soli
 [hidden]{display:none!important}
 @media(max-width:700px){header,.two{grid-template-columns:1fr}.pf{max-width:280px;margin:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.row{flex-wrap:wrap}.row input,.row span{flex:1 1 140px}.del{background:#c62828;color:#fff}
 </style>
 </head><body>
 <main class="w" style="margin:24px auto;width:min(720px,94%)">
@@ -44,12 +45,12 @@ input,textarea{display:block;width:100%;font:inherit;padding:8px;border:2px soli
 <p><a href="/" target="_blank">Lihat situs</a></p>
 <h2>Teks dan biodata</h2><div id="fields"></div>
 <h2>Foto</h2>
-<label>Ganti foto profil<input type="file" accept="image/*" id="upP"></label>
-<label>Tambah hasil foto benda<input type="file" accept="image/*" id="upG" multiple></label>
+<label>Ganti foto profil<input type="file" accept="image/*,.heic,.heif" id="upP"></label>
+<label>Tambah hasil foto benda<input type="file" accept="image/*,.heic,.heif" id="upG" multiple></label>
 <div id="list"></div>
 <button class="main" id="save">Simpan perubahan</button> <button id="out">Keluar</button>
 </div>
-<p id="msg" role="status"></p>
+<p id="msg" role="status" style="position:sticky;bottom:0;background:#fffdf6;font-weight:800"></p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -57,17 +58,31 @@ const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;re
 const F=[['nama','Nama lengkap'],['slogan','Slogan',2],['tentang','Tentang saya',4],['sekolah','Sekolah / PKBM'],['kelas','Kelas dan program'],['ttl','Tempat, tanggal lahir'],['alamat','Kota'],['email','Email'],['hp','No. HP / WhatsApp'],['ig','Instagram'],['keahlian','Keahlian (satu per baris)',4],['pengalaman','Pengalaman dan prestasi (satu per baris)',4],['penutup','Teks penutup',2]];
 let data={nama:'Nama Siswa',slogan:'Siswa Paket C yang belajar melihat cahaya, satu jepretan setiap kali.',tentang:'Saya siswa kelas XI program Paket C yang tertarik pada fotografi. Saya suka memotret benda pribadi: sepatu, jam, kamera, dan barang kecil yang punya cerita.',sekolah:'PKBM (isi nama)',kelas:'Kelas XI (2 SMA), Paket C',ttl:'Isi tempat, tanggal lahir',alamat:'Jakarta',email:'nama@email.com',hp:'08xx-xxxx-xxxx',ig:'@akunfoto',keahlian:'Komposisi foto\nFoto objek dan still life\nEdit dasar dengan Lightroom',pengalaman:'Dokumentasi kegiatan PKBM (contoh)\nSeri foto benda kesayangan (contoh)',penutup:'Terbuka untuk magang dan memotret produk UMKM.',profil:'',galeri:[]};
 let pass='',draft,busy=0;
-async function api(body){const r=await fetch('/api/data',body?{method:'POST',headers:{'content-type':'application/json','x-password':encodeURIComponent(pass)},body:JSON.stringify(body)}:{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+async function api(body){const r=await fetch('/api/data',body?{method:'POST',headers:{'content-type':'application/json','x-password':encodeURIComponent(pass)},body:JSON.stringify(body)}:{cache:'no-store'});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(r.status===401?'401':'server '+r.status+(j.detail?': '+j.detail:''))}return r.json()}
 $('login').onsubmit=async e=>{e.preventDefault();pass=$('pw').value;$('msg').textContent='Memeriksa…';
 try{await api({action:'check'});draft={...data,...await api()}}catch(err){$('msg').textContent=err.message==='401'?'Kata sandi salah.':'Server belum siap. Periksa pengaturan Blob di Vercel.';return}
 $('fields').replaceChildren(...F.map(([k,l,rows])=>{const b=el('label',l),i=el(rows?'textarea':'input');if(rows)i.rows=rows;i.value=draft[k];i.oninput=()=>draft[k]=i.value;b.append(i);return b}));
 list();$('login').hidden=true;$('panel').hidden=false;$('msg').textContent=''};
-function list(){$('list').replaceChildren(...draft.galeri.map((p,n)=>{const r=el('div'),i=el('img'),t=el('input'),up=el('button','↑'),x=el('button','Hapus');r.className='row';i.src=url(p.id);i.alt='';t.value=p.judul;t.ariaLabel='Judul foto';t.oninput=()=>p.judul=t.value;up.ariaLabel='Naikkan';up.onclick=()=>{if(n){draft.galeri.splice(n-1,0,...draft.galeri.splice(n,1));list()}};x.onclick=()=>{draft.galeri.splice(n,1);list()};r.append(i,t,up,x);return r}))}
-async function upload(file){const b=await createImageBitmap(file),s=Math.min(1,1600/Math.max(b.width,b.height)),c=el('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return (await api({action:'upload',image:c.toDataURL('image/jpeg',.85)})).url}
-async function pick(input,fn){const files=[...input.files],d=draft;busy++;$('save').disabled=true;
-try{for(const f of files){$('msg').textContent='Mengunggah '+f.name+'…';fn(d,await upload(f),f.name.replace(/\.\w+$/,''));list()}$('msg').textContent='Foto terunggah. Tekan Simpan.'}
-catch(e){$('msg').textContent='Gagal mengunggah. Coba file JPG atau PNG.'}
-input.value='';if(!--busy)$('save').disabled=false}
+async function hapus(ubah){if(!confirm('Hapus foto ini secara permanen? Perubahan lain di halaman ini ikut tersimpan.'))return;
+const lama=structuredClone(draft);ubah();$('msg').textContent='Menghapus…';
+try{await api({action:'save',data:draft});$('msg').textContent='Foto sudah dihapus.'}catch(e){draft=lama;$('msg').textContent='Gagal menghapus. Coba lagi.'}list()}
+function baris(src,isi,aksi){const r=el('div'),i=el('img'),x=el('button','Hapus foto');r.className='row';i.src=src;i.alt='';x.type='button';x.className='del';x.onclick=()=>hapus(aksi);r.append(i,...isi,x);return r}
+function list(){const rows=draft.galeri.map((p,n)=>{const t=el('input'),up=el('button','↑');t.value=p.judul;t.ariaLabel='Judul foto';t.oninput=()=>p.judul=t.value;up.ariaLabel='Naikkan';up.onclick=()=>{if(n){draft.galeri.splice(n-1,0,...draft.galeri.splice(n,1));list()}};return baris(p.id,[t,up],()=>draft.galeri.splice(n,1))});
+if(draft.profil)rows.unshift(baris(draft.profil,[el('span','Foto profil')],()=>draft.profil=''));
+$('list').replaceChildren(...(rows.length?rows:[el('p','Belum ada foto yang diunggah.')]))}
+const muat=(src,type,integrity)=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>no(new Error('Pengubah HEIC gagal dimuat, cek internet'));document.head.append(t)});
+async function upload(file){let src=file;
+if(/\.hei[cf]$/i.test(file.name)||/hei[cf]/.test(file.type)){if(!window.heic2any)await muat('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');src=[].concat(await heic2any({blob:file,toType:'image/jpeg'}))[0]}
+const u=URL.createObjectURL(src),img=new Image();
+try{img.src=u;await img.decode().catch(()=>{throw new Error('format ini tidak bisa dibaca browser')});
+const w=img.naturalWidth||1200,h=img.naturalHeight||1200,k=Math.min(1,1600/Math.max(w,h)),c=el('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+return (await api({action:'upload',image:c.toDataURL('image/jpeg',.85)})).url}finally{URL.revokeObjectURL(u)}}
+async function pick(input,fn){const files=[...input.files],gagal=[];let ok=0;if(!files.length)return;busy++;$('save').disabled=true;
+for(const f of files){$('msg').textContent='Mengunggah '+f.name+'…';try{const id=await upload(f);fn(draft,id,f.name.replace(/\.\w+$/,''));ok++;list()}catch(e){gagal.push(f.name+' ('+(e.message||'format tidak didukung')+')')}}
+if(ok)try{await api({action:'save',data:draft})}catch(e){gagal.push('penyimpanan otomatis ('+e.message+'), tekan Simpan')}
+input.value='';if(!--busy)$('save').disabled=false;
+$('msg').textContent=ok+' foto terunggah.'+(gagal.length?' Gagal: '+gagal.join('; '):'')}
 $('upP').onchange=e=>pick(e.target,(d,id)=>d.profil=id);
 $('upG').onchange=e=>pick(e.target,(d,id,judul)=>d.galeri.push({id,judul}));
 $('out').onclick=()=>location.reload();
