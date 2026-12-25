@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Portofolio Fotografi Siswa</title>
-<meta name="claude:search" content="Portofolio fotografi siswa Paket C. Berisi biodata, galeri foto bergaya rol film, unduh CV PDF, dan mode edit untuk pemilik.">
+<title>Student Photography Portfolio</title>
+<meta name="claude:search" content="A student photography portfolio with profile, object photo gallery and CV download.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#2a3bd6;--paper:#fffdf6;--ink:#17153a;--sun:#ffd23f;--pink:#ff6b9a}
@@ -45,16 +45,16 @@ input,textarea{display:block;width:100%;font:inherit;padding:8px;border:2px soli
 <body>
 <header class="w">
 <div><h1 id="nama"></h1><p id="slogan"></p>
-<button class="main" id="cv">Unduh CV (PDF)</button>
+<button class="main" id="cv">Download CV (PDF)</button>
 <p id="status" role="status"></p></div>
-<img class="pf" id="foto" alt="Foto profil">
+<img class="pf" id="foto" alt="Profile photo">
 </header>
 <div class="strip" id="galeri"></div>
 <main class="w">
-<h2>Tentang saya</h2><p id="tentang"></p>
+<h2>About me</h2><p id="tentang"></p>
 <div class="two">
-<section><h2>Biodata</h2><dl id="bio"></dl></section>
-<section><h2>Keahlian</h2><p id="keahlian"></p><h2>Pengalaman dan prestasi</h2><p id="pengalaman"></p></section>
+<section><h2>Profile</h2><dl id="bio"></dl></section>
+<section><h2>Skills</h2><p id="keahlian"></p><h2>Experience and achievements</h2><p id="pengalaman"></p></section>
 </div>
 </main>
 <footer class="w" id="penutup"></footer>
@@ -62,8 +62,8 @@ input,textarea{display:block;width:100%;font:inherit;padding:8px;border:2px soli
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const F=[['nama','Nama lengkap'],['slogan','Slogan',2],['tentang','Tentang saya',4],['sekolah','Sekolah / PKBM'],['kelas','Kelas dan program'],['ttl','Tempat, tanggal lahir'],['alamat','Kota'],['email','Email'],['hp','No. HP / WhatsApp'],['ig','Instagram'],['keahlian','Keahlian (satu per baris)',4],['pengalaman','Pengalaman dan prestasi (satu per baris)',4],['penutup','Teks penutup',2]];
-let data={nama:'Nama Siswa',slogan:'Siswa Paket C yang belajar melihat cahaya, satu jepretan setiap kali.',tentang:'Saya siswa kelas XI program Paket C yang tertarik pada fotografi. Saya suka memotret benda pribadi: sepatu, jam, kamera, dan barang kecil yang punya cerita.',sekolah:'PKBM (isi nama)',kelas:'Kelas XI (2 SMA), Paket C',ttl:'Isi tempat, tanggal lahir',alamat:'Jakarta',email:'nama@email.com',hp:'08xx-xxxx-xxxx',ig:'@akunfoto',keahlian:'Komposisi foto\nFoto objek dan still life\nEdit dasar dengan Lightroom',pengalaman:'Dokumentasi kegiatan PKBM (contoh)\nSeri foto benda kesayangan (contoh)',penutup:'Terbuka untuk magang dan memotret produk UMKM.',profil:'',galeri:[]};
+const F=[['nama','Full name'],['slogan','Tagline',2],['tentang','About me',4],['sekolah','School / Learning center'],['kelas','Grade and program'],['ttl','Place and date of birth'],['alamat','City'],['email','Email'],['hp','Phone / WhatsApp'],['ig','Instagram'],['keahlian','Skills (one per line)',4],['pengalaman','Experience and achievements (one per line)',4],['penutup','Closing text',2]];
+let data={nama:'Student Name',slogan:'A Paket C student learning to see light, one shot at a time.',tentang:'I am a grade 11 student in the Paket C (high school equivalency) program with a passion for photography. I love shooting personal objects: shoes, watches, cameras, and little things with a story.',sekolah:'Community Learning Center (add name)',kelas:'Grade 11, Paket C program',ttl:'Add place and date of birth',alamat:'Jakarta',email:'name@email.com',hp:'08xx-xxxx-xxxx',ig:'@photoaccount',keahlian:'Photo composition\nObject and still life photography\nBasic Lightroom editing',pengalaman:'Documented learning center events (sample)\nFavorite objects photo series (sample)',penutup:'Open to internships and small business product shoots.',profil:'',galeri:[]};
 const url=u=>u||'';
 let pass='',loaded=false,busy=0,draft;
 const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
@@ -72,23 +72,39 @@ for(const k of ['nama','slogan','tentang','keahlian','pengalaman','penutup'])$(k
 $('foto').src=url(data.profil)||'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="4" height="5"/%3E';
 $('bio').replaceChildren(...F.slice(3,10).flatMap(([k,l])=>[el('dt',l),el('dd',data[k])]));
 const g=data.galeri.map(p=>{const f=el('figure'),i=el('img');i.src=url(p.id);i.alt=p.judul;i.onclick=()=>{$('zoom').querySelector('img').src=i.src;$('zoom').showModal()};f.append(i,el('figcaption',p.judul));return f});
-if(!g.length)for(const t of ['Kamera lama','Sepatu favorit','Secangkir kopi']){const f=el('figure'),d=el('div',{'Kamera lama':'📷','Sepatu favorit':'👟'}[t]||'☕');d.className='ph';f.append(d,el('figcaption',t));g.push(f)}
+if(!g.length)for(const t of ['Old camera','Favorite shoes','Cup of coffee']){const f=el('figure'),d=el('div',{'Old camera':'📷','Favorite shoes':'👟'}[t]||'☕');d.className='ph';f.append(d,el('figcaption',t));g.push(f)}
 $('galeri').replaceChildren(...g)}
 render();
 $('zoom').onclick=()=>$('zoom').close();
 async function api(body){const r=await fetch('/api/data',body?{method:'POST',headers:{'content-type':'application/json','x-password':encodeURIComponent(pass)},body:JSON.stringify(body)}:{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
-api().then(x=>{if(x)data={...data,...x};loaded=true;render()}).catch(()=>$('status').textContent='Data belum bisa dimuat.');
+api().then(x=>{if(x)data={...data,...x};loaded=true;render()}).catch(()=>$('status').textContent='Could not load the data.');
 $('cv').onclick=async()=>{try{
 const d=new jspdf.jsPDF();let y=22;
 const add=(t,size=11,bold)=>{d.setFont('helvetica',bold?'bold':'normal');d.setFontSize(size);for(const line of d.splitTextToSize(String(t),y<70?130:174)){if(y>280){d.addPage();y=20}d.text(line,18,y);y+=size*.52}};
 if(data.profil){try{const i=new Image();i.src=url(data.profil);await i.decode();const c=el('canvas');c.width=320;c.height=400;const s=Math.max(320/i.width,400/i.height);c.getContext('2d').drawImage(i,(320-i.width*s)/2,(400-i.height*s)/2,i.width*s,i.height*s);d.addImage(c.toDataURL('image/jpeg'),'JPEG',157,14,35,44)}catch(e){}}
 add(data.nama,22,true);y+=2;add(data.slogan);
 const sec=(j,t)=>{y+=6;add(j,13,true);y+=1;add(t)};
-sec('Biodata',F.slice(3,10).map(([k,l])=>l+': '+data[k]).join('\n'));
-sec('Tentang Saya',data.tentang);sec('Keahlian',data.keahlian);sec('Pengalaman dan Prestasi',data.pengalaman);
+sec('Profile',F.slice(3,10).map(([k,l])=>l+': '+data[k]).join('\n'));
+sec('About Me',data.tentang);sec('Skills',data.keahlian);sec('Experience and Achievements',data.pengalaman);
 const filename='CV-'+data.nama.replace(/[^\w]+/g,'-')+'.pdf';
 d.save(filename);
-}catch(e){$('status').textContent='CV belum terunduh. Silakan coba lagi.'}};
+}catch(e){$('status').textContent='The CV did not download. Please try again.'}};
+</script>
+<style>
+.rv{opacity:0;translate:0 60px;scale:.94}
+.rv.in{opacity:1;translate:0 0;scale:1;transition:opacity .7s,translate .7s cubic-bezier(.2,1.4,.4,1),scale .7s cubic-bezier(.2,1.4,.4,1),transform .25s}
+header>*{animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}header>.pf{animation-delay:.2s}
+@keyframes pop{from{opacity:0;translate:0 40px}}
+#bar{position:fixed;top:0;left:0;height:6px;width:100%;background:#ffd23f;transform-origin:left;transform:scaleX(0);z-index:5}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;translate:none;scale:none}header>*{animation:none}}
+</style>
+<div id="bar"></div>
+<script>
+(()=>{if(!('IntersectionObserver'in window))return;
+const io=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,i)=>{e.target.style.transitionDelay=i*90+'ms';e.target.classList.add('in');io.unobserve(e.target);setTimeout(()=>e.target.style.transitionDelay='',900)}),{threshold:.1});
+const watch=()=>document.querySelectorAll('figure,main h2,main p,dl,footer').forEach(n=>{if(!n.classList.contains('rv')){n.classList.add('rv');io.observe(n)}});
+watch();new MutationObserver(watch).observe(document.getElementById('galeri'),{childList:true});
+addEventListener('scroll',()=>{const m=document.documentElement.scrollHeight-innerHeight;document.getElementById('bar').style.transform='scaleX('+(m>0?scrollY/m:0)+')'},{passive:true})})();
 </script>
 </body>
 </html>

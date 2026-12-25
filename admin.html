@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Panel Admin Portofolio</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Portfolio Admin Panel</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#2a3bd6;--paper:#fffdf6;--ink:#17153a;--sun:#ffd23f;--pink:#ff6b9a}
@@ -39,52 +39,52 @@ input,textarea{display:block;width:100%;font:inherit;padding:8px;border:2px soli
 </style>
 </head><body>
 <main class="w" style="margin:24px auto;width:min(720px,94%)">
-<h2>Panel admin</h2>
-<form id="login"><label>Kata sandi<input type="password" id="pw" required autocomplete="current-password"></label><button class="main">Masuk</button></form>
+<h2>Admin panel</h2>
+<form id="login"><label>Password<input type="password" id="pw" required autocomplete="current-password"></label><button class="main">Log in</button></form>
 <div id="panel" hidden>
-<p><a href="/" target="_blank">Lihat situs</a></p>
-<h2>Teks dan biodata</h2><div id="fields"></div>
-<h2>Foto</h2>
-<label>Ganti foto profil<input type="file" accept="image/*,.heic,.heif" id="upP"></label>
-<label>Tambah hasil foto benda<input type="file" accept="image/*,.heic,.heif" id="upG" multiple></label>
+<p><a href="/" target="_blank">View site</a></p>
+<h2>Text and profile</h2><div id="fields"></div>
+<h2>Photos</h2>
+<label>Change profile photo<input type="file" accept="image/*,.heic,.heif" id="upP"></label>
+<label>Add object photos<input type="file" accept="image/*,.heic,.heif" id="upG" multiple></label>
 <div id="list"></div>
-<button class="main" id="save">Simpan perubahan</button> <button id="out">Keluar</button>
+<button class="main" id="save">Save changes</button> <button id="out">Log out</button>
 </div>
 <p id="msg" role="status" style="position:sticky;bottom:0;background:#fffdf6;font-weight:800"></p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
-const F=[['nama','Nama lengkap'],['slogan','Slogan',2],['tentang','Tentang saya',4],['sekolah','Sekolah / PKBM'],['kelas','Kelas dan program'],['ttl','Tempat, tanggal lahir'],['alamat','Kota'],['email','Email'],['hp','No. HP / WhatsApp'],['ig','Instagram'],['keahlian','Keahlian (satu per baris)',4],['pengalaman','Pengalaman dan prestasi (satu per baris)',4],['penutup','Teks penutup',2]];
-let data={nama:'Nama Siswa',slogan:'Siswa Paket C yang belajar melihat cahaya, satu jepretan setiap kali.',tentang:'Saya siswa kelas XI program Paket C yang tertarik pada fotografi. Saya suka memotret benda pribadi: sepatu, jam, kamera, dan barang kecil yang punya cerita.',sekolah:'PKBM (isi nama)',kelas:'Kelas XI (2 SMA), Paket C',ttl:'Isi tempat, tanggal lahir',alamat:'Jakarta',email:'nama@email.com',hp:'08xx-xxxx-xxxx',ig:'@akunfoto',keahlian:'Komposisi foto\nFoto objek dan still life\nEdit dasar dengan Lightroom',pengalaman:'Dokumentasi kegiatan PKBM (contoh)\nSeri foto benda kesayangan (contoh)',penutup:'Terbuka untuk magang dan memotret produk UMKM.',profil:'',galeri:[]};
+const F=[['nama','Full name'],['slogan','Tagline',2],['tentang','About me',4],['sekolah','School / Learning center'],['kelas','Grade and program'],['ttl','Place and date of birth'],['alamat','City'],['email','Email'],['hp','Phone / WhatsApp'],['ig','Instagram'],['keahlian','Skills (one per line)',4],['pengalaman','Experience and achievements (one per line)',4],['penutup','Closing text',2]];
+let data={nama:'Student Name',slogan:'A Paket C student learning to see light, one shot at a time.',tentang:'I am a grade 11 student in the Paket C (high school equivalency) program with a passion for photography. I love shooting personal objects: shoes, watches, cameras, and little things with a story.',sekolah:'Community Learning Center (add name)',kelas:'Grade 11, Paket C program',ttl:'Add place and date of birth',alamat:'Jakarta',email:'name@email.com',hp:'08xx-xxxx-xxxx',ig:'@photoaccount',keahlian:'Photo composition\nObject and still life photography\nBasic Lightroom editing',pengalaman:'Documented learning center events (sample)\nFavorite objects photo series (sample)',penutup:'Open to internships and small business product shoots.',profil:'',galeri:[]};
 let pass='',draft,busy=0;
 async function api(body){const r=await fetch('/api/data',body?{method:'POST',headers:{'content-type':'application/json','x-password':encodeURIComponent(pass)},body:JSON.stringify(body)}:{cache:'no-store'});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(r.status===401?'401':'server '+r.status+(j.detail?': '+j.detail:''))}return r.json()}
-$('login').onsubmit=async e=>{e.preventDefault();pass=$('pw').value;$('msg').textContent='Memeriksa…';
-try{await api({action:'check'});draft={...data,...await api()}}catch(err){$('msg').textContent=err.message==='401'?'Kata sandi salah.':'Server belum siap. Periksa pengaturan Blob di Vercel.';return}
+$('login').onsubmit=async e=>{e.preventDefault();pass=$('pw').value;$('msg').textContent='Checking…';
+try{await api({action:'check'});draft={...data,...await api()}}catch(err){$('msg').textContent=err.message==='401'?'Wrong password.':'Server not ready. Check the Blob settings in Vercel.';return}
 $('fields').replaceChildren(...F.map(([k,l,rows])=>{const b=el('label',l),i=el(rows?'textarea':'input');if(rows)i.rows=rows;i.value=draft[k];i.oninput=()=>draft[k]=i.value;b.append(i);return b}));
 list();$('login').hidden=true;$('panel').hidden=false;$('msg').textContent=''};
-async function hapus(ubah){if(!confirm('Hapus foto ini secara permanen? Perubahan lain di halaman ini ikut tersimpan.'))return;
-const lama=structuredClone(draft);ubah();$('msg').textContent='Menghapus…';
-try{await api({action:'save',data:draft});$('msg').textContent='Foto sudah dihapus.'}catch(e){draft=lama;$('msg').textContent='Gagal menghapus. Coba lagi.'}list()}
-function baris(src,isi,aksi){const r=el('div'),i=el('img'),x=el('button','Hapus foto');r.className='row';i.src=src;i.alt='';x.type='button';x.className='del';x.onclick=()=>hapus(aksi);r.append(i,...isi,x);return r}
-function list(){const rows=draft.galeri.map((p,n)=>{const t=el('input'),up=el('button','↑');t.value=p.judul;t.ariaLabel='Judul foto';t.oninput=()=>p.judul=t.value;up.ariaLabel='Naikkan';up.onclick=()=>{if(n){draft.galeri.splice(n-1,0,...draft.galeri.splice(n,1));list()}};return baris(p.id,[t,up],()=>draft.galeri.splice(n,1))});
-if(draft.profil)rows.unshift(baris(draft.profil,[el('span','Foto profil')],()=>draft.profil=''));
-$('list').replaceChildren(...(rows.length?rows:[el('p','Belum ada foto yang diunggah.')]))}
-const muat=(src,type,integrity)=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>no(new Error('Pengubah HEIC gagal dimuat, cek internet'));document.head.append(t)});
+async function hapus(ubah){if(!confirm('Delete this photo permanently? Other changes on this page will be saved too.'))return;
+const lama=structuredClone(draft);ubah();$('msg').textContent='Deleting…';
+try{await api({action:'save',data:draft});$('msg').textContent='Photo deleted.'}catch(e){draft=lama;$('msg').textContent='Delete failed. Try again.'}list()}
+function baris(src,isi,aksi){const r=el('div'),i=el('img'),x=el('button','Delete photo');r.className='row';i.src=src;i.alt='';x.type='button';x.className='del';x.onclick=()=>hapus(aksi);r.append(i,...isi,x);return r}
+function list(){const rows=draft.galeri.map((p,n)=>{const t=el('input'),up=el('button','↑');t.value=p.judul;t.ariaLabel='Photo title';t.oninput=()=>p.judul=t.value;up.ariaLabel='Move up';up.onclick=()=>{if(n){draft.galeri.splice(n-1,0,...draft.galeri.splice(n,1));list()}};return baris(p.id,[t,up],()=>draft.galeri.splice(n,1))});
+if(draft.profil)rows.unshift(baris(draft.profil,[el('span','Profile photo')],()=>draft.profil=''));
+$('list').replaceChildren(...(rows.length?rows:[el('p','No photos uploaded yet.')]))}
+const muat=(src,type,integrity)=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>no(new Error('HEIC converter failed to load, check your internet'));document.head.append(t)});
 async function upload(file){let src=file;
 if(/\.hei[cf]$/i.test(file.name)||/hei[cf]/.test(file.type)){if(!window.heic2any)await muat('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');src=[].concat(await heic2any({blob:file,toType:'image/jpeg'}))[0]}
 const u=URL.createObjectURL(src),img=new Image();
-try{img.src=u;await img.decode().catch(()=>{throw new Error('format ini tidak bisa dibaca browser')});
+try{img.src=u;await img.decode().catch(()=>{throw new Error('the browser cannot read this format')});
 const w=img.naturalWidth||1200,h=img.naturalHeight||1200,k=Math.min(1,1600/Math.max(w,h)),c=el('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
 const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
 return (await api({action:'upload',image:c.toDataURL('image/jpeg',.85)})).url}finally{URL.revokeObjectURL(u)}}
 async function pick(input,fn){const files=[...input.files],gagal=[];let ok=0;if(!files.length)return;busy++;$('save').disabled=true;
-for(const f of files){$('msg').textContent='Mengunggah '+f.name+'…';try{const id=await upload(f);fn(draft,id,f.name.replace(/\.\w+$/,''));ok++;list()}catch(e){gagal.push(f.name+' ('+(e.message||'format tidak didukung')+')')}}
-if(ok)try{await api({action:'save',data:draft})}catch(e){gagal.push('penyimpanan otomatis ('+e.message+'), tekan Simpan')}
+for(const f of files){$('msg').textContent='Uploading '+f.name+'…';try{const id=await upload(f);fn(draft,id,f.name.replace(/\.\w+$/,''));ok++;list()}catch(e){gagal.push(f.name+' ('+(e.message||'unsupported format')+')')}}
+if(ok)try{await api({action:'save',data:draft})}catch(e){gagal.push('auto-save ('+e.message+'), press Save')}
 input.value='';if(!--busy)$('save').disabled=false;
-$('msg').textContent=ok+' foto terunggah.'+(gagal.length?' Gagal: '+gagal.join('; '):'')}
+$('msg').textContent=ok+' photo(s) uploaded.'+(gagal.length?' Failed: '+gagal.join('; '):'')}
 $('upP').onchange=e=>pick(e.target,(d,id)=>d.profil=id);
 $('upG').onchange=e=>pick(e.target,(d,id,judul)=>d.galeri.push({id,judul}));
 $('out').onclick=()=>location.reload();
-$('save').onclick=async()=>{$('save').disabled=true;try{await api({action:'save',data:draft});$('msg').textContent='Tersimpan. Muat ulang situs untuk melihatnya.'}catch(e){$('msg').textContent='Gagal menyimpan. Coba lagi.'}$('save').disabled=false};
+$('save').onclick=async()=>{$('save').disabled=true;try{await api({action:'save',data:draft});$('msg').textContent='Saved. Reload the site to see it.'}catch(e){$('msg').textContent='Save failed. Try again.'}$('save').disabled=false};
 </script></body></html>
