@@ -41,6 +41,12 @@ input,textarea{display:block;width:100%;font:inherit;padding:8px;border:2px soli
 @media(max-width:700px){header,.two{grid-template-columns:1fr}.pf{max-width:280px;margin:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style>
+.strip{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:32px 22px}
+.strip::-webkit-scrollbar{display:none}
+.strip figure{flex:0 0 min(78vw,340px);scroll-snap-align:center}
+.strip figure.rv{opacity:1;translate:none;scale:none}
+</style>
 </head>
 <body>
 <header class="w">
@@ -52,6 +58,7 @@ input,textarea{display:block;width:100%;font:inherit;padding:8px;border:2px soli
 <div class="strip" id="galeri"></div>
 <main class="w">
 <h2>About me</h2><p id="tentang"></p>
+<h2>Education</h2><p id="pendidikan"></p>
 <div class="two">
 <section><h2>Profile</h2><dl id="bio"></dl></section>
 <section><h2>Skills</h2><p id="keahlian"></p><h2>Experience and achievements</h2><p id="pengalaman"></p></section>
@@ -62,13 +69,13 @@ input,textarea{display:block;width:100%;font:inherit;padding:8px;border:2px soli
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const F=[['nama','Full name'],['slogan','Tagline',2],['tentang','About me',4],['sekolah','School / Learning center'],['kelas','Grade and program'],['ttl','Place and date of birth'],['alamat','City'],['email','Email'],['hp','Phone / WhatsApp'],['ig','Instagram'],['keahlian','Skills (one per line)',4],['pengalaman','Experience and achievements (one per line)',4],['penutup','Closing text',2]];
-let data={nama:'Student Name',slogan:'A Paket C student learning to see light, one shot at a time.',tentang:'I am a grade 11 student in the Paket C (high school equivalency) program with a passion for photography. I love shooting personal objects: shoes, watches, cameras, and little things with a story.',sekolah:'Community Learning Center (add name)',kelas:'Grade 11, Paket C program',ttl:'Add place and date of birth',alamat:'Jakarta',email:'name@email.com',hp:'08xx-xxxx-xxxx',ig:'@photoaccount',keahlian:'Photo composition\nObject and still life photography\nBasic Lightroom editing',pengalaman:'Documented learning center events (sample)\nFavorite objects photo series (sample)',penutup:'Open to internships and small business product shoots.',profil:'',galeri:[]};
+const F=[['nama','Full name'],['slogan','Tagline',2],['tentang','About me',4],['sekolah','School / Learning center'],['kelas','Grade and program'],['ttl','Place and date of birth'],['alamat','City'],['email','Email'],['hp','Phone / WhatsApp'],['ig','Instagram'],['keahlian','Skills (one per line)',4],['pengalaman','Experience and achievements (one per line)',4],['penutup','Closing text',2],['pendidikan','Education history (one per line)',5]];
+let data={pendidikan:'Elementary School (SD): school name, start year - end year\nJunior High School (SMP): school name, start year - end year\nSenior High, Paket C, Grade 11: learning center name, start year - present',nama:'Student Name',slogan:'A Paket C student learning to see light, one shot at a time.',tentang:'I am a grade 11 student in the Paket C (high school equivalency) program with a passion for photography. I love shooting personal objects: shoes, watches, cameras, and little things with a story.',sekolah:'Community Learning Center (add name)',kelas:'Grade 11, Paket C program',ttl:'Add place and date of birth',alamat:'Jakarta',email:'name@email.com',hp:'08xx-xxxx-xxxx',ig:'@photoaccount',keahlian:'Photo composition\nObject and still life photography\nBasic Lightroom editing',pengalaman:'Documented learning center events (sample)\nFavorite objects photo series (sample)',penutup:'Open to internships and small business product shoots.',profil:'',galeri:[]};
 const url=u=>u||'';
 let pass='',loaded=false,busy=0,draft;
 const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
 function render(){
-for(const k of ['nama','slogan','tentang','keahlian','pengalaman','penutup'])$(k).textContent=data[k];
+for(const k of ['nama','slogan','tentang','keahlian','pengalaman','penutup','pendidikan'])$(k).textContent=data[k];
 $('foto').src=url(data.profil)||'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="4" height="5"/%3E';
 $('bio').replaceChildren(...F.slice(3,10).flatMap(([k,l])=>[el('dt',l),el('dd',data[k])]));
 const g=data.galeri.map(p=>{const f=el('figure'),i=el('img');i.src=url(p.id);i.alt=p.judul;i.onclick=()=>{$('zoom').querySelector('img').src=i.src;$('zoom').showModal()};f.append(i,el('figcaption',p.judul));return f});
@@ -85,7 +92,7 @@ if(data.profil){try{const i=new Image();i.src=url(data.profil);await i.decode();
 add(data.nama,22,true);y+=2;add(data.slogan);
 const sec=(j,t)=>{y+=6;add(j,13,true);y+=1;add(t)};
 sec('Profile',F.slice(3,10).map(([k,l])=>l+': '+data[k]).join('\n'));
-sec('About Me',data.tentang);sec('Skills',data.keahlian);sec('Experience and Achievements',data.pengalaman);
+sec('About Me',data.tentang);sec('Education',data.pendidikan);sec('Skills',data.keahlian);sec('Experience and Achievements',data.pengalaman);
 const filename='CV-'+data.nama.replace(/[^\w]+/g,'-')+'.pdf';
 d.save(filename);
 }catch(e){$('status').textContent='The CV did not download. Please try again.'}};
